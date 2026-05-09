@@ -1,0 +1,14 @@
+D:\NotificationApp\bin\Debug\net9.0\NotificationApp.exe
+D:\NotificationApp\bin\Debug\net9.0\NotificationApp.deps.json
+D:\NotificationApp\bin\Debug\net9.0\NotificationApp.runtimeconfig.json
+D:\NotificationApp\bin\Debug\net9.0\NotificationApp.dll
+D:\NotificationApp\bin\Debug\net9.0\NotificationApp.pdb
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.GeneratedMSBuildEditorConfig.editorconfig
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.AssemblyInfoInputs.cache
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.AssemblyInfo.cs
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.csproj.CoreCompileInputs.cache
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.dll
+D:\NotificationApp\obj\Debug\net9.0\refint\NotificationApp.dll
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.pdb
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.genruntimeconfig.cache
+D:\NotificationApp\obj\Debug\net9.0\ref\NotificationApp.dll
