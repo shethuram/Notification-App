@@ -6,7 +6,7 @@ namespace NotificationApp.Interfaces
     {
         User Add(User user);
 
-        User? GetById(string id);
+        User? GetById(int id);
 
         User? GetByEmail(string email);
 
@@ -14,6 +14,6 @@ namespace NotificationApp.Interfaces
 
         List<User> GetAll();
 
-        bool Delete(string id);
+        bool Delete(int id);
     }
 }

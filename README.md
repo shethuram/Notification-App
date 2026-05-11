@@ -1,4 +1,4 @@
-README.md# Notification Application Using 3-Tier Architecture
+9812345678# Notification Application Using 3-Tier Architecture
 
 # Objective
 
@@ -32,9 +32,14 @@ The project demonstrates:
 
 * C#
 * .NET Console Application
+* PostgreSQL
+* ADO.NET
+* Npgsql
 * LINQ
 * Regex Validation
-* Collections (Dictionary & List)
+* SQL
+* Collections
+* Repository Pattern
 
 ---
 
@@ -48,7 +53,11 @@ Presentation Layer
 Business Logic Layer
         ↓
 Data Access Layer
+        ↓
+PostgreSQL Database
 ```
+
+````
 
 ---
 
@@ -56,6 +65,9 @@ Data Access Layer
 
 ```text
 NotificationApp
+│
+├── Database
+│   └── DbConnectionFactory.cs
 │
 ├── Presentation
 │   ├── Program.cs
@@ -93,7 +105,16 @@ NotificationApp
     ├── InvalidPhoneException.cs
     ├── InvalidMessageException.cs
     └── UserNotFoundException.cs
+````
+
 ```
+├── InvalidEmailException.cs
+├── InvalidPhoneException.cs
+├── InvalidMessageException.cs
+└── UserNotFoundException.cs
+```
+
+````
 
 ---
 
@@ -106,7 +127,7 @@ NotificationApp
 ```text
 Program.cs
 ConsoleUI.cs
-```
+````
 
 ## Responsibility
 
@@ -147,13 +168,37 @@ SmsNotificationSender.cs
 ```text
 UserRepository.cs
 NotificationRepository.cs
+DbConnectionFactory.cs
 ```
 
 ## Responsibility
 
+* Connect to PostgreSQL
+* Execute SQL queries
 * Store users
-* Store sent notifications
+* Store notifications
 * Retrieve stored data
+* Delete users
+
+---
+
+# Database Layer
+
+## DbConnectionFactory.cs
+
+Responsible for:
+
+* storing connection string
+* creating PostgreSQL connections
+* centralizing DB connectivity
+
+Uses:
+
+```csharp
+NpgsqlConnection
+```
+
+This prevents duplicate connection code across repositories.
 
 ---
 
@@ -234,47 +279,117 @@ The application dynamically decides which notification sender to use.
 
 # Repository Pattern
 
-Repositories are used for in-memory data storage.
+Repositories are used to separate database operations from business logic.
+
+The application uses PostgreSQL with ADO.NET.
+
+---
 
 ## UserRepository
 
-Uses:
+Responsible for:
 
-```csharp
-Dictionary<string, User>
+* Add User
+* Search User
+* Delete User
+* Get All Users
+
+Uses SQL queries such as:
+
+```sql
+INSERT
+SELECT
+DELETE
 ```
-
-Stores user information.
 
 ---
 
 ## NotificationRepository
 
-Uses:
+Responsible for:
 
-```csharp
-List<Notification>
+* Save notifications
+* Retrieve notification history
+
+Stores notification data in PostgreSQL.
+
+---
+
+# PostgreSQL Database Design
+
+# users Table
+
+```sql
+CREATE TABLE users
+(
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(10) UNIQUE NOT NULL
+);
 ```
 
-Stores notification history.
+---
+
+# notifications Table
+
+```sql
+CREATE TABLE notifications
+(
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id),
+    message TEXT NOT NULL,
+    type VARCHAR(20) NOT NULL,
+    sent_date TIMESTAMP NOT NULL
+);
+```
+
+---
+
+# Database Relationship
+
+```text
+One User
+    ↓
+Many Notifications
+```
+
+The `user_id` column inside `notifications` acts as a Foreign Key.
+
+This ensures notifications belong only to valid users.
 
 ---
 
 # LINQ Usage
 
-LINQ is used to search users efficiently.
+LINQ is used for cleaner object handling and querying.
 
 Example:
 
 ```csharp
-_users.Values.FirstOrDefault()
+users.FirstOrDefault()
 ```
 
 Purpose:
 
-* Cleaner code
+* Cleaner syntax
 * Easier searching
 * Reduced loops
+
+---
+
+# ADO.NET Concepts Used
+
+| Concept               | Purpose                       |
+| --------------------- | ----------------------------- |
+| NpgsqlConnection      | Database connection           |
+| NpgsqlCommand         | Execute SQL queries           |
+| NpgsqlDataReader      | Read data from DB             |
+| ExecuteScalar         | Return single value           |
+| ExecuteNonQuery       | INSERT/DELETE operations      |
+| ExecuteReader         | Read multiple rows            |
+| Parameterized Queries | Prevent SQL Injection         |
+| using                 | Automatic connection disposal |
 
 ---
 
@@ -316,6 +431,20 @@ Benefits:
 
 # Application Flow
 
+The application follows this execution flow:
+
+```text
+ConsoleUI
+    ↓
+Services
+    ↓
+Repositories
+    ↓
+PostgreSQL Database
+```
+
+---
+
 # Add User Flow
 
 ```text
@@ -337,29 +466,37 @@ ConsoleUI
     ↓
 NotificationService
     ↓
-Validate Message
+Validate Message Rules
     ↓
 Select Notification Sender
     ↓
-Send Notification
+Send SMS/Email
     ↓
 NotificationRepository
+    ↓
+INSERT INTO notifications
 ```
+
+````
 
 ---
 
 # Why Users Are Stored
 
-Users are stored because notifications require:
+Users are stored in PostgreSQL because notifications require:
 
-* Email Address
-* Phone Number
+- Email Address
+- Phone Number
+- User Identity
 
-Instead of entering these details every time:
+Instead of entering these details repeatedly:
 
-* users are added once
-* stored in memory
-* reused later while sending notifications
+- users are added once
+- stored permanently in database
+- reused while sending notifications
+- linked with notification history
+
+This creates proper relational database structure.
 
 ---
 
@@ -369,25 +506,90 @@ The application uses:
 
 ```csharp
 try-catch
-```
+````
 
-inside the menu loop.
+inside the infinite menu loop.
 
 If an exception occurs:
 
-* the application does NOT crash
+* application does NOT crash
 * error message is displayed
-* menu is shown again
+* loop continues
+* menu appears again
 
 ---
 
-# Example Error Handling
+# Connected vs Disconnected Architecture
+
+The application mainly follows:
 
 ```text
-ERROR: Invalid email format
+Disconnected Architecture
 ```
 
-The application continues running safely.
+because:
+
+* connections open only when needed
+* query executes
+* connection closes immediately
+
+Example flow:
+
+```text
+Open Connection
+    ↓
+Execute Query
+    ↓
+Read Data
+    ↓
+Close Connection
+```
+
+This is efficient and scalable for CRUD applications.
+
+---
+
+# Foreign Key Constraint
+
+The `notifications.user_id` column references:
+
+```text
+users.id
+```
+
+This ensures:
+
+* notifications belong to valid users
+* invalid user references are blocked
+* database integrity is maintained
+
+---
+
+# PostgreSQL Sequence Behavior
+
+The project uses:
+
+```sql
+SERIAL
+```
+
+for auto-increment IDs.
+
+Important behavior:
+
+```sql
+TRUNCATE TABLE notifications;
+```
+
+removes rows but does NOT reset ID sequence.
+
+To reset IDs:
+
+```sql
+TRUNCATE TABLE notifications RESTART IDENTITY;
+```
+
+This resets auto-increment counters back to 1.
 
 ---
 
@@ -422,4 +624,7 @@ Services and repositories can be reused in future applications.
 Business logic is separated from UI logic.
 
 ---
+
+
+
 
