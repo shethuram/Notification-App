@@ -1,3 +1,4 @@
+using NotificationApp.Data;
 using NotificationApp.Presentation;
 using NotificationApp.Repositories;
 using NotificationApp.Services;
@@ -8,11 +9,13 @@ namespace NotificationApp
     {
         static void Main(string[] args)
         {
+            var context = new AppDbContext();
+
             var userRepository =
-                new UserRepository();
+                new UserRepository(context);
 
             var notificationRepository =
-                new NotificationRepository();
+                new NotificationRepository(context);
 
             var userService =
                 new UserService(userRepository);

@@ -6,7 +6,6 @@ namespace NotificationApp.Models
     {
         public int Id { get; set; }
 
-        // Foreign Key -> users table
         public int UserId { get; set; }
 
         public string Message { get; set; } = "";
@@ -14,6 +13,9 @@ namespace NotificationApp.Models
         public DateTime SentDate { get; set; }
 
         public NotificationType Type { get; set; }
+
+        // Navigation Property
+        public User? User { get; set; }
 
         public override string ToString()
         {

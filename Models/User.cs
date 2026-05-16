@@ -10,6 +10,10 @@ namespace NotificationApp.Models
 
         public string Phone { get; set; } = "";
 
+        // Navigation Property
+        public List<Notification> Notifications
+            { get; set; } = new();
+
         public override string ToString()
         {
             return

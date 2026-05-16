@@ -1,5 +1,5 @@
-using Npgsql;
-using NotificationApp.Database;
+using Microsoft.EntityFrameworkCore;
+using NotificationApp.Data;
 using NotificationApp.Interfaces;
 using NotificationApp.Models;
 
@@ -7,183 +7,60 @@ namespace NotificationApp.Repositories
 {
     public class UserRepository : IUserRepository
     {
+        private readonly AppDbContext _context;
+
+        public UserRepository(AppDbContext context)
+        {
+            _context = context;
+        }
+
         public User Add(User user)
         {
-            using var connection =
-                DbConnectionFactory.CreateConnection();
+            _context.Users.Add(user);
 
-            connection.Open();
-
-            string query = @"
-                INSERT INTO users(name, email, phone)
-                VALUES(@name, @email, @phone)
-                RETURNING id;
-            ";
-
-            using var command =
-                new NpgsqlCommand(query, connection);
-
-            command.Parameters.AddWithValue("@name", user.Name);
-            command.Parameters.AddWithValue("@email", user.Email);
-            command.Parameters.AddWithValue("@phone", user.Phone);
-
-            int id = (int)command.ExecuteScalar();
-
-            user.Id = id;
+            _context.SaveChanges();
 
             return user;
         }
 
+        public User? GetById(int id)
+        {
+            return _context.Users
+                .FirstOrDefault(u => u.Id == id);
+        }
+
         public User? GetByEmail(string email)
         {
-            using var connection =
-                DbConnectionFactory.CreateConnection();
-
-            connection.Open();
-
-            string query = @"
-                SELECT *
-                FROM users
-                WHERE email = @email;
-            ";
-
-            using var command =
-                new NpgsqlCommand(query, connection);
-
-            command.Parameters.AddWithValue("@email", email);
-
-            using var reader = command.ExecuteReader();
-
-            if (reader.Read())
-            {
-                return new User
-                {
-                    Id = reader.GetInt32(0),
-                    Name = reader.GetString(1),
-                    Email = reader.GetString(2),
-                    Phone = reader.GetString(3)
-                };
-            }
-
-            return null;
+            return _context.Users
+                .FirstOrDefault(u => u.Email == email);
         }
 
         public User? GetByPhone(string phone)
         {
-            using var connection =
-                DbConnectionFactory.CreateConnection();
-
-            connection.Open();
-
-            string query = @"
-                SELECT *
-                FROM users
-                WHERE phone = @phone;
-            ";
-
-            using var command =
-                new NpgsqlCommand(query, connection);
-
-            command.Parameters.AddWithValue("@phone", phone);
-
-            using var reader = command.ExecuteReader();
-
-            if (reader.Read())
-            {
-                return new User
-                {
-                    Id = reader.GetInt32(0),
-                    Name = reader.GetString(1),
-                    Email = reader.GetString(2),
-                    Phone = reader.GetString(3)
-                };
-            }
-
-            return null;
+            return _context.Users
+                .FirstOrDefault(u => u.Phone == phone);
         }
 
         public List<User> GetAll()
         {
-            List<User> users = new();
-
-            using var connection =
-                DbConnectionFactory.CreateConnection();
-
-            connection.Open();
-
-            string query = "SELECT * FROM users;";
-
-            using var command =
-                new NpgsqlCommand(query, connection);
-
-            using var reader = command.ExecuteReader();
-
-            while (reader.Read())
-            {
-                users.Add(new User
-                {
-                    Id = reader.GetInt32(0),
-                    Name = reader.GetString(1),
-                    Email = reader.GetString(2),
-                    Phone = reader.GetString(3)
-                });
-            }
-
-            return users;
+            return _context.Users.ToList();
         }
 
         public bool Delete(int id)
         {
-            using var connection =
-                DbConnectionFactory.CreateConnection();
+            var user = _context.Users
+                .FirstOrDefault(u => u.Id == id);
 
-            connection.Open();
-
-            string query = @"
-                DELETE FROM users
-                WHERE id = @id;
-            ";
-
-            using var command =
-                new NpgsqlCommand(query, connection);
-
-            command.Parameters.AddWithValue("@id", id);
-
-            return command.ExecuteNonQuery() > 0;
-        }
-
-        public User? GetById(int id)
-        {
-            using var connection =
-                DbConnectionFactory.CreateConnection();
-
-            connection.Open();
-
-            string query = @"
-                SELECT *
-                FROM users
-                WHERE id = @id;
-            ";
-
-            using var command =
-                new NpgsqlCommand(query, connection);
-
-            command.Parameters.AddWithValue("@id", id);
-
-            using var reader = command.ExecuteReader();
-
-            if (reader.Read())
+            if (user == null)
             {
-                return new User
-                {
-                    Id = reader.GetInt32(0),
-                    Name = reader.GetString(1),
-                    Email = reader.GetString(2),
-                    Phone = reader.GetString(3)
-                };
+                return false;
             }
 
-            return null;
+            _context.Users.Remove(user);
+
+            _context.SaveChanges();
+
+            return true;
         }
     }
 }
