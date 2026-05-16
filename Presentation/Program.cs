@@ -8,7 +8,8 @@ namespace NotificationApp
     {
         static void Main(string[] args)
         {
-            var userRepository = new UserRepository();
+            var userRepository =
+                new UserRepository();
 
             var notificationRepository =
                 new NotificationRepository();
@@ -17,7 +18,8 @@ namespace NotificationApp
                 new UserService(userRepository);
 
             var notificationService =
-                new NotificationService(notificationRepository);
+                new NotificationService(
+                    notificationRepository);
 
             var ui = new ConsoleUI(
                 userService,

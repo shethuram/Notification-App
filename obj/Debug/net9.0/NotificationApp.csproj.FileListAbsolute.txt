@@ -12,3 +12,9 @@ D:\NotificationApp\obj\Debug\net9.0\refint\NotificationApp.dll
 D:\NotificationApp\obj\Debug\net9.0\NotificationApp.pdb
 D:\NotificationApp\obj\Debug\net9.0\NotificationApp.genruntimeconfig.cache
 D:\NotificationApp\obj\Debug\net9.0\ref\NotificationApp.dll
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.sourcelink.json
+D:\NotificationApp\bin\Debug\net9.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+D:\NotificationApp\bin\Debug\net9.0\Microsoft.Extensions.Logging.Abstractions.dll
+D:\NotificationApp\bin\Debug\net9.0\Npgsql.dll
+D:\NotificationApp\obj\Debug\net9.0\NotificationApp.csproj.AssemblyReference.cache
+D:\NotificationApp\obj\Debug\net9.0\Notifica.B2759142.Up2Date
